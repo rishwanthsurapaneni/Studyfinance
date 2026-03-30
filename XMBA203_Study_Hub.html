@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XMBA203 Finance Study Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #0d0d0d;
+    color: #e8e8e8;
+    min-height: 100vh;
+  }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+
+  .header {
+    background: linear-gradient(90deg, #0d0d0d 0%, #1a1a2e 50%, #0d0d0d 100%);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #60a5fa, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .header .subtitle { font-size: 12px; color: #888; margin-top: 2px; }
+  .tabs { display: flex; gap: 4px; }
+  .tab-btn {
+    background: rgba(255,255,255,0.06);
+    color: #888;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+  .tab-btn.active { background: #2563eb; color: #fff; }
+  .progress-bar {
+    width: 120px;
+    height: 6px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2563eb, #7c3aed);
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+
+  .study-layout { display: flex; min-height: calc(100vh - 70px); }
+
+  .sidebar {
+    width: 250px;
+    min-width: 250px;
+    border-right: 1px solid rgba(255,255,255,0.06);
+    padding: 16px 0;
+    overflow-y: auto;
+    background: rgba(0,0,0,0.3);
+  }
+  .sidebar-topic {
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #888;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.15s;
+  }
+  .sidebar-topic.active { color: #60a5fa; }
+  .sidebar-sub {
+    padding: 7px 16px 7px 40px;
+    font-size: 12px;
+    color: #666;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .sidebar-sub.active {
+    color: #e0e0e0;
+    background: rgba(37,99,235,0.15);
+    border-left-color: #2563eb;
+  }
+
+  .main-content {
+    flex: 1;
+    padding: 28px 36px;
+    max-width: 760px;
+  }
+  .breadcrumb { color: #666; font-size: 12px; margin-bottom: 8px; }
+  .main-content h2 { font-size: 24px; font-weight: 700; margin-bottom: 20px; color: #f0f0f0; }
+
+  .content-card {
+    background: rgba(255,255,255,0.03);
+    border-radius: 14px;
+    padding: 24px;
+    border: 1px solid rgba(255,255,255,0.06);
+    margin-bottom: 24px;
+    font-size: 14px;
+    color: #d0d0d0;
+    line-height: 1.65;
+  }
+
+  .quiz-card {
+    background: linear-gradient(135deg, rgba(37,99,235,0.08), rgba(124,58,237,0.08));
+    border-radius: 14px;
+    padding: 24px;
+    border: 1px solid rgba(37,99,235,0.2);
+    margin-bottom: 16px;
+  }
+  .quiz-label { font-weight: 700; font-size: 14px; color: #a5b4fc; margin-bottom: 12px; }
+  .quiz-question { font-size: 14px; margin-bottom: 16px; line-height: 1.6; }
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-option {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: #e0e0e0;
+    font-size: 13px;
+    cursor: pointer;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .quiz-option:hover:not(.answered) { background: rgba(255,255,255,0.08); }
+  .quiz-option.correct { background: rgba(34,197,94,0.15); border-color: #22c55e; }
+  .quiz-option.wrong { background: rgba(239,68,68,0.15); border-color: #ef4444; }
+  .option-marker {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: 2px solid #555;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; flex-shrink: 0;
+  }
+  .correct .option-marker { border-color: #22c55e; }
+  .wrong .option-marker { border-color: #ef4444; }
+
+  .explanation {
+    margin-top: 14px;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #a5b4fc;
+    border-left: 3px solid #7c3aed;
+  }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .nav-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 10px 20px;
+    color: #aaa;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .nav-btn.primary { background: #2563eb; border: none; color: #fff; font-weight: 600; }
+  .nav-btn.ghost { background: transparent; border: 1px solid rgba(255,255,255,0.15); color: #888; font-size: 12px; }
+
+  .tip-box {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    border-radius: 16px;
+    padding: 20px;
+    margin-top: 20px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .tip-box .tip-header {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+  }
+  .tip-box .tip-title { color: #e0e0e0; font-weight: 700; font-size: 15px; }
+  .tip-box .tip-subtitle { color: #888; font-size: 12px; }
+  .tip-box p { color: #999; font-size: 13px; line-height: 1.6; }
+  .tip-box .tip-examples {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tip-chip {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    color: #aaa;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tip-chip:hover { background: rgba(37,99,235,0.15); color: #60a5fa; border-color: rgba(37,99,235,0.3); }
+
+  .exam-container { max-width: 720px; margin: 0 auto; padding: 28px 24px; }
+  .exam-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+  .timer {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    color: #60a5fa;
+    font-weight: 600;
+  }
+  .timer.urgent { color: #ef4444; }
+  .timer-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    color: #fff;
+  }
+  .timer-btn.start { background: #22c55e; }
+  .timer-btn.pause { background: #ef4444; }
+
+  .exam-card {
+    background: rgba(255,255,255,0.03);
+    border-radius: 14px;
+    padding: 24px;
+    border: 1px solid rgba(255,255,255,0.06);
+    margin-bottom: 16px;
+  }
+  .exam-card h3 { font-size: 16px; font-weight: 700; color: #a5b4fc; margin-bottom: 16px; }
+  .exam-part { margin-bottom: 16px; }
+  .exam-part p { font-size: 13px; line-height: 1.6; color: #d0d0d0; margin-bottom: 8px; }
+  .exam-part strong { color: #60a5fa; }
+  .hint-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 6px 14px;
+    color: #aaa;
+    cursor: pointer;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .hint-btn.shown { background: rgba(124,58,237,0.15); }
+  .hint-content {
+    margin-top: 8px;
+    padding: 12px;
+    background: rgba(124,58,237,0.08);
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #c4b5fd;
+    border-left: 3px solid #7c3aed;
+  }
+
+  .formula-container { max-width: 720px; margin: 0 auto; padding: 28px 24px; }
+  .formula-section {
+    background: rgba(255,255,255,0.03);
+    border-radius: 14px;
+    padding: 20px;
+    border: 1px solid rgba(255,255,255,0.06);
+    margin-bottom: 12px;
+  }
+  .formula-section h3 { font-size: 14px; font-weight: 700; color: #a5b4fc; margin-bottom: 12px; }
+  .formula-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    font-size: 13px;
+  }
+  .formula-name { color: #aaa; font-weight: 500; }
+  .formula-expr { color: #e0e0e0; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+
+  .hidden { display: none; }
+
+  @media (max-width: 768px) {
+    .sidebar { width: 200px; min-width: 200px; }
+    .main-content { padding: 20px 16px; }
+    .header { padding: 12px 16px; }
+  }
+  @media (max-width: 600px) {
+    .study-layout { flex-direction: column; }
+    .sidebar { width: 100%; min-width: 100%; max-height: 200px; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>XMBA203 Study Hub</h1>
+    <div class="subtitle" id="progress-text">0/14 sections completed</div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('study')">📖 Study</button>
+    <button class="tab-btn" onclick="switchTab('exam')">📝 Practice Exam</button>
+    <button class="tab-btn" onclick="switchTab('formulas')">📋 Formulas</button>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+</div>
+
+<div id="tab-study" class="study-layout">
+  <div class="sidebar" id="sidebar"></div>
+  <div class="main-content" id="main-content"></div>
+</div>
+
+<div id="tab-exam" class="exam-container hidden"></div>
+<div id="tab-formulas" class="formula-container hidden"></div>
+
+<script>
+const TOPICS = [
+  {
+    id: "tvm", title: "Time Value of Money", icon: "💰",
+    subtopics: [
+      {
+        title: "PV, FV & Discounting",
+        content: `<strong>The Core Idea:</strong> A dollar today is worth more than a dollar tomorrow because you can invest it.<br><br><strong>PV = FV / (1 + r)<sup>n</sup></strong><br><br>This is the foundation of everything in this course. Every valuation, every decision rule, comes back to discounting future cash flows to today.<br><br><strong>Example:</strong> What is $10,000 received in 3 years worth today at 8%?<br>PV = 10,000 / (1.08)³ = 10,000 / 1.2597 = <strong>$7,938.32</strong>`,
+        quiz: {
+          q: "You'll receive $50,000 in 5 years. The discount rate is 10%. What is the present value?",
+          options: ["$31,046", "$28,224", "$33,333", "$30,000"],
+          correct: 0,
+          explanation: "PV = 50,000 / (1.10)⁵ = 50,000 / 1.6105 = $31,046.07"
+        }
+      },
+      {
+        title: "Perpetuities & Annuities",
+        content: `<strong>Perpetuity</strong> (C forever): PV = C / r<br><br><strong>Growing Perpetuity</strong> (C growing at g): PV = C / (r − g) &nbsp;[r > g]<br><br><strong>Annuity</strong> (C for n periods): PV = (C/r) × [1 − 1/(1+r)<sup>n</sup>]<br><br><strong>Growing Annuity:</strong> PV = C/(r−g) × [1 − ((1+g)/(1+r))<sup>n</sup>]<br><br><strong>FV of Annuity:</strong> FV = (C/r) × [(1+r)<sup>n</sup> − 1]<br><br><strong>Key trap:</strong> These formulas assume first payment at t=1. If payment is at t=0 (annuity-due), multiply by (1+r).`,
+        quiz: {
+          q: "A growing perpetuity pays $100 next year, growing at 3% forever. Discount rate is 8%. What is its PV?",
+          options: ["$1,250", "$2,000", "$1,333", "$3,333"],
+          correct: 1,
+          explanation: "PV = C/(r−g) = 100/(0.08 − 0.03) = 100/0.05 = $2,000"
+        }
+      },
+      {
+        title: "Inflation & Interest Rates",
+        content: `<strong>Fisher Equation:</strong> (1 + r<sub>nominal</sub>) = (1 + r<sub>real</sub>) × (1 + inflation)<br><br><strong>Rule:</strong> Discount nominal cash flows with nominal rates. Discount real cash flows with real rates. Never mix!<br><br><strong>APR vs EAR:</strong><br>• APR = quoted annual rate (not actual rate earned)<br>• Monthly rate = APR / 12<br>• EAR = (1 + APR/m)<sup>m</sup> − 1<br><br><strong>Exam Example (Sara):</strong> $250K/yr nominal for 3 yrs. Inflation = 2%, real rate = 5%.<br>r<sub>nominal</sub> = (1.05)(1.02) − 1 = 7.1%<br>NPV = 250K/1.071 + 250K/1.071² + 250K/1.071³ = <strong>$654,882</strong>`,
+        quiz: {
+          q: "APR is 12% with monthly compounding. What is the EAR?",
+          options: ["12.00%", "12.36%", "12.68%", "12.55%"],
+          correct: 2,
+          explanation: "EAR = (1 + 0.12/12)¹² − 1 = (1.01)¹² − 1 = 12.68%"
+        }
+      }
+    ]
+  },
+  {
+    id: "capbudget", title: "Capital Budgeting", icon: "🏗️",
+    subtopics: [
+      {
+        title: "NPV & IRR Rules",
+        content: `<strong>NPV Rule:</strong> Accept if NPV > 0. Pick the highest NPV among mutually exclusive projects.<br><br>NPV = Σ CF<sub>t</sub> / (1+r)<sup>t</sup><br><br><strong>IRR Rule:</strong> Accept if IRR > cost of capital. IRR is the rate where NPV = 0.<br><br><strong>When IRR FAILS:</strong><br>• Mutually exclusive projects → IRR can rank incorrectly (use NPV)<br>• Multiple sign changes in cash flows → multiple IRRs possible<br>• IRR ignores scale (100% return on $1 ≠ 20% return on $1M)<br><br><strong>Profitability Index (for resource constraints):</strong><br>PI = NPV / Resource Used<br>Rank by PI, allocate to highest PI first.`,
+        quiz: {
+          q: "Project A: NPV=$500K, needs 50 employees. Project B: NPV=$800K, needs 100 employees. You have 100 employees. What do you pick?",
+          options: ["Project B (higher NPV)", "Project A (higher PI = $10K/person)", "Both", "Neither"],
+          correct: 1,
+          explanation: "PI(A) = 500K/50 = $10K/person. PI(B) = 800K/100 = $8K/person. Pick A first — it gives you more value per unit of scarce resource."
+        }
+      },
+      {
+        title: "Free Cash Flow — THE BIG ONE",
+        content: `<strong>This is worth ~15 points on the exam.</strong> Master this formula:<br><br>FCF = (1 − τ) × EBIT + Depreciation − CAPEX − ΔWC<br><br>where: EBIT = Revenue − Costs − Depreciation<br><br><strong>Step-by-step FCF table:</strong><br>1. Revenue (customers × revenue/customer)<br>2. − Operating expenses<br>3. − Depreciation (Investment / useful life)<br>4. = EBIT<br>5. × (1 − tax rate) = Unlevered Net Income<br>6. + Add back Depreciation<br>7. − Capital Expenditure<br>8. − Change in Working Capital (ΔWC = WC(t) − WC(t−1))<br>9. + After-tax salvage value at end<br>10. = FCF<br><br><strong>Common traps:</strong><br>• Sunk costs (e.g. $300K consulting fee) → IGNORE<br>• Depreciation: subtract for tax, add back for cash<br>• Salvage: if book value = 0, after-tax proceeds = Sale × (1−τ)<br>• ΔWC: increase = cash outflow, decrease = cash inflow`,
+        quiz: {
+          q: "A machine costs $1M, depreciated over 5 years (straight-line, no salvage). Tax rate 21%. What is the annual depreciation tax shield?",
+          options: ["$200,000", "$42,000", "$158,000", "$210,000"],
+          correct: 1,
+          explanation: "Depreciation = $1M/5 = $200K/yr. Tax shield = Depreciation × τ = $200K × 0.21 = $42,000/yr."
+        }
+      },
+      {
+        title: "FCF Walkthrough: AInvest Exam",
+        content: `<strong>Setup:</strong> 350K customers, growing 4% (yr 1-3), 1% (yr 4-8). Revenue=$20/cust, Opex=$18/cust. Investment=$2M, depreciated 8 yrs. Tax=21%, r=7%.<br><br><strong>Year 1 step-by-step:</strong><br>• Customers: 350K × 1.04 = 364,000<br>• Revenue: 364K × $20 = $7,280,000<br>• Opex: 364K × $18 + $200K advert + $500K labor = $7,252,000<br>• Depreciation: $2M / 8 = $250,000<br>• EBIT: 7,280K − 7,252K − 250K = −$222,000<br>• Net Income: (1−0.21) × (−222K) = −$175,380<br>• + Depreciation: +$250,000<br>• − ΔWC: −$1,000,000 (WC 0 → 1M)<br>• = FCF: <strong>−$925,380</strong><br><br><strong>Year 8 special:</strong> Salvage $500K×(1−0.21)=$395K added. ΔWC: +$500K inflow (WC→0).<br><br><strong>NPV at 7% ≈ $946,579 → INVEST!</strong><br><strong>IRR ≈ 12.9% > 7% → confirms decision.</strong>`,
+        quiz: {
+          q: "The $300K consulting fee paid last year should be:",
+          options: ["Included at t=0", "Included at t=-1", "Ignored — sunk cost", "Spread over 8 years"],
+          correct: 2,
+          explanation: "Sunk costs are already spent and cannot be recovered. They should NEVER be included in FCF analysis regardless of the project decision."
+        }
+      }
+    ]
+  },
+  {
+    id: "bonds_stocks", title: "Bonds & Stocks", icon: "📈",
+    subtopics: [
+      {
+        title: "Bond Valuation",
+        content: `A bond = stream of coupon payments + face value at maturity:<br><br><strong>Price = (C/y)[1 − 1/(1+y)<sup>n</sup>] + Face/(1+y)<sup>n</sup></strong><br><br>where y = yield per period, C = coupon per period, n = # periods.<br><br><strong>Key intuitions:</strong><br>• Coupon rate > YTM → premium (price > face)<br>• Coupon rate < YTM → discount (price < face)<br>• Coupon rate = YTM → par (price = face)<br><br><strong>Exam Example (Q4c):</strong> YTM=6% APR semi-annual, coupon=5%, face=$1,000, 3 yrs.<br>• Semi-annual yield = 3%, coupon = $25, periods = 6<br>• Price = (25/0.03)[1 − 1/1.03⁶] + 1000/1.03⁶<br>• = 135.46 + 837.48 = <strong>$972.91</strong> (discount: 5% < 6%)`,
+        quiz: {
+          q: "A bond trades at $1,050 with face value $1,000. What must be true?",
+          options: ["Coupon rate > YTM (premium)", "Coupon rate < YTM", "Coupon rate = YTM", "Cannot determine"],
+          correct: 0,
+          explanation: "Price > Face = premium. This happens when the coupon rate exceeds the YTM — investors pay extra because coupons are above-market."
+        }
+      },
+      {
+        title: "Stock Valuation: DDM & DCF",
+        content: `<strong>1. Dividend Discount Model (constant growth):</strong><br>P₀ = D₁ / (r<sub>E</sub> − g)<br><br><strong>2. DCF Model:</strong><br>Enterprise Value = Σ FCF<sub>t</sub>/(1+r<sub>wacc</sub>)<sup>t</sup> + V<sub>T</sub>/(1+r<sub>wacc</sub>)<sup>T</sup><br>Terminal Value: V<sub>T</sub> = FCF<sub>T+1</sub>/(r<sub>wacc</sub> − g)<br>Equity Value = EV + Cash − Debt<br>Share Price = Equity Value / Shares<br><br><strong>Exam Example (Q3c — Solar spin-off):</strong><br>200K shares, earnings $1.5M, growth 3%, payout 70%, r<sub>E</sub> = 10.785%.<br>D₁ = 1.5M × 1.03 × 0.70 / 200K = $5.4075<br>P₀ = 5.4075 / (0.10785 − 0.03) = <strong>$69.46</strong><br><br><strong>3. Multiples:</strong> Compare P/E or EV/EBITDA of comparable firms as sanity check.`,
+        quiz: {
+          q: "Firm has EV=$800M, cash=$50M, debt=$150M, 20M shares. Share price?",
+          options: ["$40.00", "$35.00", "$42.50", "$30.00"],
+          correct: 1,
+          explanation: "Equity Value = EV + Cash − Debt = 800 + 50 − 150 = $700M. Price = $700M / 20M = $35.00"
+        }
+      }
+    ]
+  },
+  {
+    id: "risk_portfolio", title: "Risk & Portfolios", icon: "⚖️",
+    subtopics: [
+      {
+        title: "Portfolio Risk & Return",
+        content: `<strong>Portfolio Expected Return:</strong><br>E(R<sub>p</sub>) = x<sub>A</sub>E(R<sub>A</sub>) + x<sub>B</sub>E(R<sub>B</sub>)<br><br><strong>Portfolio Standard Deviation (2 assets):</strong><br>SD(R<sub>p</sub>) = √[x<sub>A</sub>²σ<sub>A</sub>² + x<sub>B</sub>²σ<sub>B</sub>² + 2·x<sub>A</sub>·x<sub>B</sub>·ρ·σ<sub>A</sub>·σ<sub>B</sub>]<br><br><strong>Diversification magic:</strong> As long as ρ < 1, portfolio SD < weighted average of individual SDs.<br><br><strong>Exam Example (Silvia, Q3d):</strong><br>20% BuildFast (σ=50%), 80% Sun365 (σ=40%), ρ=0.6<br>E(R<sub>p</sub>) = 0.2×11.8% + 0.8×10.4% = <strong>10.68%</strong><br>SD = √[0.01 + 0.1024 + 0.0384] = √0.1508 = <strong>38.83%</strong><br>(Weighted avg would be 42% — diversification saves ~3%)`,
+        quiz: {
+          q: "Two stocks: SD=20% each, ρ=0. You hold 50/50. Portfolio SD?",
+          options: ["20%", "14.14%", "10%", "0%"],
+          correct: 1,
+          explanation: "SD = √[(0.5)²(0.2)² + (0.5)²(0.2)² + 0] = √0.02 = 14.14%. Zero correlation = big diversification benefit!"
+        }
+      },
+      {
+        title: "Efficient Frontier & Sharpe Ratio",
+        content: `<strong>Efficient Frontier:</strong> Portfolios with highest return for each risk level. No single stock lies on it.<br><br><strong>Sharpe Ratio:</strong> Reward per unit of risk.<br>Sharpe = [E(R<sub>p</sub>) − r<sub>f</sub>] / SD(R<sub>p</sub>)<br><br><strong>Tangent (MVE) Portfolio:</strong> The risky portfolio with highest Sharpe ratio.<br><br><strong>KEY INSIGHT (Mutual Fund Separation):</strong><br>ALL investors hold the SAME risky portfolio (the MVE). They differ ONLY in risk-free vs. tangent allocation.<br>• Aggressive → more in tangent<br>• Conservative → more in risk-free<br>• Same MIX of risky assets for everyone<br><br><strong>Exam (Q3e):</strong> Want 7% return with min risk.<br>7% = x×9% + (1−x)×2% → x = 71.4% in market<br>SD = 71.4% × 25% = <strong>17.86%</strong> (vs 38.83% before!)`,
+        quiz: {
+          q: "r_f=4%, market return=12%, market SD=20%. Market Sharpe ratio?",
+          options: ["0.40", "0.60", "0.30", "0.20"],
+          correct: 0,
+          explanation: "Sharpe = (12%−4%)/20% = 8%/20% = 0.40"
+        }
+      }
+    ]
+  },
+  {
+    id: "capm_capstruct", title: "CAPM & Cap Structure", icon: "🏛️",
+    subtopics: [
+      {
+        title: "CAPM & Beta",
+        content: `<strong>CAPM:</strong> E(R<sub>i</sub>) = r<sub>f</sub> + β<sub>i</sub> × [E(R<sub>M</sub>) − r<sub>f</sub>]<br><br>Beta measures systematic risk. β=1 = same risk as market.<br><br><strong>Project betas from comparables:</strong><br>1. Un-lever: β<sub>U</sub> = (E/(E+D))β<sub>E</sub> + (D/(E+D))β<sub>D</sub><br>2. Average the asset betas<br>3. Plug into CAPM<br><br><strong>Exam (Q3a-b):</strong><br>• BuildRight: β<sub>U</sub> = 0.7×1.8 + 0.3×0.2 = 1.32<br>• BuildFast: β<sub>U</sub> = 1.0×1.4 = 1.40<br>• Sun365: β<sub>U</sub> = 0.8×1.2 + 0.2×0.1 = 0.98<br><br>Weighted (50/25/25): β<sub>U</sub> = 1.255<br>Cost of capital = 2% + 1.255×7% = <strong>10.785%</strong>`,
+        quiz: {
+          q: "r_f=3%, E(R_M)=10%, β=1.5. Expected return?",
+          options: ["13.5%", "15.0%", "10.5%", "18.0%"],
+          correct: 0,
+          explanation: "E(R) = 3% + 1.5×(10%−3%) = 3% + 10.5% = 13.5%"
+        }
+      },
+      {
+        title: "Capital Structure & WACC",
+        content: `<strong>Modigliani-Miller:</strong> In perfect markets, firm value is independent of capital structure. Pizza analogy — slicing differently doesn't change the total.<br><br><strong>Why it matters:</strong> Tells us where to look — taxes, distress costs, agency problems.<br><br><strong>Pre-tax WACC:</strong> r<sub>U</sub> = (E/(E+D))r<sub>E</sub> + (D/(E+D))r<sub>D</sub><br><br><strong>After-tax WACC:</strong><br>r<sub>wacc</sub> = (E/(E+D))r<sub>E</sub> + (D/(E+D))r<sub>D</sub>(1−τ)<br>= r<sub>U</sub> − (D/(E+D))r<sub>D</sub>×τ<br><br>After-tax WACC < pre-tax WACC (tax shield benefit).<br><br><strong>Leverage effect:</strong> More debt → equity riskier → β<sub>E</sub> rises → r<sub>E</sub> rises. But overall pre-tax WACC stays the same (M-M).`,
+        quiz: {
+          q: "r_E=15%, r_D=5%, E/(E+D)=60%, D/(E+D)=40%, τ=30%. After-tax WACC?",
+          options: ["11.00%", "10.40%", "12.00%", "11.40%"],
+          correct: 1,
+          explanation: "WACC = 0.60×15% + 0.40×5%×(1−0.30) = 9.0% + 1.4% = 10.40%"
+        }
+      },
+      {
+        title: "True/False Concepts (Free Points!)",
+        content: `These 3-point questions are the easiest marks on the exam:<br><br><strong>"Lowering payout ratio is always bad"</strong><br>→ <span style="color:#22c55e">FALSE.</span> Lower payout → more retained earnings → higher growth g. If reinvestment earns above cost of capital, P₀ = D₁/(r<sub>E</sub>−g) can INCREASE even as D₁ falls.<br><br><strong>"All investors hold same fraction in bond index"</strong><br>→ <span style="color:#22c55e">TRUE</span> (of risky portfolio). Mutual fund separation: same MVE portfolio for everyone. Only risk-free vs risky split differs.<br><br><strong>"Bad news drops price → expected equity return higher"</strong><br>→ <span style="color:#22c55e">TRUE.</span> Price falls → E drops → leverage D/E rises → equity riskier → β<sub>E</sub> increases → by CAPM, expected return rises.`,
+        quiz: {
+          q: "A firm takes on more debt (no change in operations). What happens to β_E?",
+          options: ["β_E increases (riskier)", "β_E decreases", "β_E stays same", "Depends on tax rate"],
+          correct: 0,
+          explanation: "More debt → higher D/E → equity bears more risk → β_E increases. Asset beta stays constant; equity beta rises."
+        }
+      }
+    ]
+  }
+];
+
+const PRACTICE_EXAM = [
+  { id:1, title:"Question 1: Mortgage & Annuities (25 pts)", parts:[
+    {q:"Restaurant bought for $5M, 20% down, 20-yr mortgage at 6% APR monthly. Monthly payment?", hint:"Loan=$4M. Monthly rate=0.5%. n=240. PMT = 4M×0.005/[1−1/1.005²⁴⁰] = $28,657.09"},
+    {q:"How much owed after 10 years?", hint:"PV of remaining 120 payments = 28,657/0.005 × [1−1/1.005¹²⁰] = $2,579,018"},
+    {q:"Refinance at 4% APR for 15 years. New monthly payment?", hint:"Rate=0.333%, n=180. PMT = 2,579,018×0.00333/[1−1/1.00333¹⁸⁰] = $19,074"}
+  ]},
+  { id:2, title:"Question 2: FCF & Capital Budgeting (25 pts)", parts:[
+    {q:"Build FCF table. Investment $3M, 6-yr life, straight-line depr., Revenue $1.5M yr1 growing 5%, costs 60% of revenue, tax 25%, r=9%.", hint:"Yr1: Rev=$1.5M, Costs=$0.9M, Depr=$0.5M, EBIT=$0.1M, NI=$75K, +Depr, FCF=$575K"},
+    {q:"NPV and IRR? Should you invest?", hint:"Discount each FCF at 9%. NPV should be positive → invest."},
+    {q:"Competing project NPV=$400K uses same resource. Which wins?", hint:"Compare PI = NPV/Resource for both."}
+  ]},
+  { id:3, title:"Question 3: CAPM & Portfolio (25 pts)", parts:[
+    {q:"Firm A: D/V=40%, β_E=2.0, β_D=0.3. Firm B: all-equity, β_E=1.1. Asset betas?", hint:"β_U(A)=0.6×2.0+0.4×0.3=1.32. β_U(B)=1.1"},
+    {q:"rf=3%, E(R_M)=11%. Average β, cost of capital?", hint:"Avg β=(1.32+1.10)/2=1.21. r=3%+1.21×8%=12.68%"},
+    {q:"Stock X σ=35%, Stock Y σ=25%, ρ=0.4, 50/50 portfolio SD?", hint:"SD=√[0.25×0.1225+0.25×0.0625+2×0.25×0.4×0.35×0.25]=25.24%"}
+  ]},
+  { id:4, title:"Question 4: Mixed Short Questions (25 pts)", parts:[
+    {q:"4-yr bond, face $1,000, coupon 6% annual, YTM 8%. Price?", hint:"Price=(60/0.08)[1−1/1.08⁴]+1000/1.08⁴ = 198.73+735.03 = $933.76"},
+    {q:"Stock: D₁=$2, g=4%, r_E=11%. Price?", hint:"P₀=2/(0.11−0.04) = $28.57"},
+    {q:"T/F: All-equity firm takes on debt → WACC decreases due to tax shield.", hint:"TRUE. After-tax WACC = r_U − (D/(E+D))×r_D×τ. Tax shield lowers effective cost."}
+  ]}
+];
+
+const FORMULAS = [
+  { cat:"Time Value of Money", items:[["PV","FV / (1+r)ⁿ"],["Perpetuity","C / r"],["Growing Perpetuity","C / (r − g)"],["Annuity","(C/r) × [1 − 1/(1+r)ⁿ]"],["Growing Annuity","C/(r−g) × [1 − ((1+g)/(1+r))ⁿ]"],["FV of Annuity","(C/r) × [(1+r)ⁿ − 1]"],["Fisher Equation","(1+r_nom) = (1+r_real)(1+π)"],["EAR","(1 + APR/m)ᵐ − 1"]]},
+  { cat:"Decision Rules", items:[["NPV","Σ CFₜ / (1+r)ᵗ"],["IRR","Rate where NPV = 0"],["Profitability Index","NPV / Resource"],["FCF","(1−τ)×EBIT + Depr − CAPEX − ΔWC"]]},
+  { cat:"Bonds & Stocks", items:[["Bond Price","(C/y)[1−1/(1+y)ⁿ] + F/(1+y)ⁿ"],["DDM","P₀ = D₁ / (rE − g)"],["Enterprise Value","PV(FCF)"],["Equity Value","EV + Cash − Debt"]]},
+  { cat:"Risk & Portfolios", items:[["Portfolio E(R)","Σ xᵢ × E(Rᵢ)"],["Portfolio Var","xA²σA² + xB²σB² + 2xAxBρσAσB"],["Sharpe Ratio","[E(Rp) − rf] / SD(Rp)"]]},
+  { cat:"CAPM & Capital Structure", items:[["CAPM","E(Rᵢ) = rf + βᵢ[E(RM) − rf]"],["Unlevered Beta","βU = (E/(E+D))βE + (D/(E+D))βD"],["Pre-tax WACC","(E/(E+D))rE + (D/(E+D))rD"],["After-tax WACC","(E/(E+D))rE + (D/(E+D))rD(1−τ)"]]}
+];
+
+let state = {
+  tab: 'study',
+  topicIdx: 0,
+  subIdx: 0,
+  answers: {},
+  completed: {},
+  hints: {},
+  timerRunning: false,
+  timeLeft: 900,
+  timerInterval: null
+};
+
+function switchTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    b.classList.toggle('active', ['study','exam','formulas'][i] === tab);
+  });
+  document.getElementById('tab-study').classList.toggle('hidden', tab !== 'study');
+  document.getElementById('tab-exam').classList.toggle('hidden', tab !== 'exam');
+  document.getElementById('tab-formulas').classList.toggle('hidden', tab !== 'formulas');
+  if (tab === 'exam') renderExam();
+  if (tab === 'formulas') renderFormulas();
+  if (tab === 'study') renderStudy();
+}
+
+function updateProgress() {
+  const total = TOPICS.reduce((a,t) => a + t.subtopics.length, 0);
+  const done = Object.keys(state.completed).length;
+  document.getElementById('progress-text').textContent = `${done}/${total} sections completed`;
+  document.getElementById('progress-fill').style.width = `${(done/total)*100}%`;
+}
+
+function renderSidebar() {
+  const sb = document.getElementById('sidebar');
+  let html = '';
+  TOPICS.forEach((t, ti) => {
+    html += `<div class="sidebar-topic ${ti===state.topicIdx?'active':''}" onclick="selectTopic(${ti})">${t.icon} ${t.title}</div>`;
+    if (ti === state.topicIdx) {
+      t.subtopics.forEach((st, si) => {
+        const key = `${ti}-${si}`;
+        const done = state.completed[key] ? '✅' : '○';
+        html += `<div class="sidebar-sub ${si===state.subIdx?'active':''}" onclick="selectSub(${ti},${si})">${done} ${st.title}</div>`;
+      });
+    }
+  });
+  sb.innerHTML = html;
+}
+
+function renderContent() {
+  const t = TOPICS[state.topicIdx];
+  const st = t.subtopics[state.subIdx];
+  const key = `${state.topicIdx}-${state.subIdx}`;
+  const answered = state.answers[key] !== undefined;
+
+  let quizHtml = st.quiz.options.map((opt, i) => {
+    let cls = 'quiz-option';
+    let marker = String.fromCharCode(65+i);
+    let markerBorder = '#555';
+    if (answered) {
+      cls += ' answered';
+      if (i === st.quiz.correct) { cls += ' correct'; marker = '✓'; markerBorder = '#22c55e'; }
+      else if (i === state.answers[key]) { cls += ' wrong'; marker = '✗'; markerBorder = '#ef4444'; }
+    }
+    return `<div class="${cls}" onclick="answerQuiz(${i})"><span class="option-marker" style="border-color:${markerBorder}">${marker}</span>${opt}</div>`;
+  }).join('');
+
+  let explanationHtml = '';
+  if (answered) {
+    explanationHtml = `<div class="explanation"><strong>Explanation:</strong> ${st.quiz.explanation}</div>`;
+  }
+
+  let markBtn = '';
+  if (!state.completed[key]) {
+    markBtn = `<button class="nav-btn ghost" onclick="markDone()">Mark as understood ✓</button>`;
+  }
+
+  const mc = document.getElementById('main-content');
+  mc.innerHTML = `
+    <div class="breadcrumb">${t.icon} ${t.title} → ${st.title}</div>
+    <h2>${st.title}</h2>
+    <div class="content-card">${st.content}</div>
+    <div class="quiz-card">
+      <div class="quiz-label">🧪 Quick Check</div>
+      <div class="quiz-question">${st.quiz.q}</div>
+      <div class="quiz-options">${quizHtml}</div>
+      ${explanationHtml}
+    </div>
+    <div class="nav-row">
+      <button class="nav-btn" onclick="goPrev()">← Previous</button>
+      ${markBtn}
+      <button class="nav-btn primary" onclick="goNext()">Next →</button>
+    </div>
+    <div class="tip-box">
+      <div class="tip-header">
+        <span style="font-size:20px">🧑‍🏫</span>
+        <span class="tip-title">Need help with this topic?</span>
+      </div>
+      <p>Open <a href="https://claude.ai" target="_blank" style="color:#60a5fa">claude.ai</a> and paste one of these prompts to get a personalized explanation:</p>
+      <div class="tip-examples">
+        <div class="tip-chip" onclick="copyPrompt(this)">"Explain ${st.title} in simple terms with a numerical example"</div>
+        <div class="tip-chip" onclick="copyPrompt(this)">"I'm studying for my XMBA203 exam. Walk me through ${st.title} step by step"</div>
+        <div class="tip-chip" onclick="copyPrompt(this)">"Give me 3 practice problems on ${st.title} with solutions"</div>
+      </div>
+      <p style="margin-top:8px;font-size:11px;color:#666">Click any prompt to copy it</p>
+    </div>
+  `;
+}
+
+function copyPrompt(el) {
+  navigator.clipboard.writeText(el.textContent).then(() => {
+    const orig = el.textContent;
+    el.textContent = '✓ Copied!';
+    el.style.color = '#22c55e';
+    setTimeout(() => { el.textContent = orig; el.style.color = ''; }, 1500);
+  });
+}
+
+function renderStudy() { renderSidebar(); renderContent(); updateProgress(); }
+
+function selectTopic(ti) { state.topicIdx = ti; state.subIdx = 0; renderStudy(); }
+function selectSub(ti, si) { state.topicIdx = ti; state.subIdx = si; renderStudy(); }
+
+function answerQuiz(i) {
+  const key = `${state.topicIdx}-${state.subIdx}`;
+  if (state.answers[key] !== undefined) return;
+  state.answers[key] = i;
+  const st = TOPICS[state.topicIdx].subtopics[state.subIdx];
+  if (i === st.quiz.correct) state.completed[key] = true;
+  renderContent();
+  updateProgress();
+}
+
+function markDone() {
+  const key = `${state.topicIdx}-${state.subIdx}`;
+  state.completed[key] = true;
+  renderStudy();
+}
+
+function goNext() {
+  const t = TOPICS[state.topicIdx];
+  if (state.subIdx < t.subtopics.length - 1) state.subIdx++;
+  else if (state.topicIdx < TOPICS.length - 1) { state.topicIdx++; state.subIdx = 0; }
+  renderStudy();
+  window.scrollTo(0,0);
+}
+
+function goPrev() {
+  if (state.subIdx > 0) state.subIdx--;
+  else if (state.topicIdx > 0) {
+    state.topicIdx--;
+    state.subIdx = TOPICS[state.topicIdx].subtopics.length - 1;
+  }
+  renderStudy();
+  window.scrollTo(0,0);
+}
+
+function formatTime(s) { return Math.floor(s/60)+':'+(s%60).toString().padStart(2,'0'); }
+
+function toggleTimer() {
+  if (state.timerRunning) {
+    clearInterval(state.timerInterval);
+    state.timerRunning = false;
+  } else {
+    state.timeLeft = 900;
+    state.timerRunning = true;
+    state.timerInterval = setInterval(() => {
+      state.timeLeft--;
+      if (state.timeLeft <= 0) { clearInterval(state.timerInterval); state.timerRunning = false; }
+      renderExamHeader();
+    }, 1000);
+  }
+  renderExamHeader();
+}
+
+function renderExamHeader() {
+  const h = document.getElementById('exam-header-timer');
+  if (!h) return;
+  h.innerHTML = `
+    <span class="timer ${state.timeLeft<60?'urgent':''}">${formatTime(state.timeLeft)}</span>
+    <button class="timer-btn ${state.timerRunning?'pause':'start'}" onclick="toggleTimer()">
+      ${state.timerRunning ? '⏸ Pause' : '▶ Start 15-min Block'}
+    </button>
+  `;
+}
+
+function toggleHint(key) {
+  state.hints[key] = !state.hints[key];
+  renderExam();
+}
+
+function renderExam() {
+  const el = document.getElementById('tab-exam');
+  let html = `
+    <div class="exam-header">
+      <div>
+        <h2 style="font-size:22px;font-weight:700">Practice Exam</h2>
+        <p style="color:#888;font-size:13px;margin-top:4px">4 questions — pick any 3 (just like the real exam)</p>
+      </div>
+      <div id="exam-header-timer" style="display:flex;align-items:center;gap:12px">
+        <span class="timer">${formatTime(state.timeLeft)}</span>
+        <button class="timer-btn start" onclick="toggleTimer()">▶ Start 15-min Block</button>
+      </div>
+    </div>
+  `;
+  PRACTICE_EXAM.forEach(q => {
+    html += `<div class="exam-card"><h3>${q.title}</h3>`;
+    q.parts.forEach((p, pi) => {
+      const hk = `${q.id}-${pi}`;
+      const shown = state.hints[hk];
+      html += `<div class="exam-part">
+        <p><strong>Part ${String.fromCharCode(97+pi)})</strong> ${p.q}</p>
+        <button class="hint-btn ${shown?'shown':''}" onclick="toggleHint('${hk}')">${shown?'Hide':'Show'} Solution</button>
+        ${shown ? `<div class="hint-content">${p.hint}</div>` : ''}
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  html += `<div class="tip-box">
+    <div class="tip-header"><span style="font-size:20px">💡</span><span class="tip-title">Stuck on a problem?</span></div>
+    <p>Open <a href="https://claude.ai" target="_blank" style="color:#60a5fa">claude.ai</a> and ask: <em>"Help me solve this step by step: [paste the question]"</em></p>
+  </div>`;
+  el.innerHTML = html;
+}
+
+function renderFormulas() {
+  const el = document.getElementById('tab-formulas');
+  let html = '<h2 style="font-size:22px;font-weight:700;margin-bottom:20px">Formula Reference</h2>';
+  FORMULAS.forEach(s => {
+    html += `<div class="formula-section"><h3>${s.cat}</h3>`;
+    s.items.forEach(([name, formula]) => {
+      html += `<div class="formula-row"><span class="formula-name">${name}</span><span class="formula-expr">${formula}</span></div>`;
+    });
+    html += `</div>`;
+  });
+  html += `<div class="tip-box" style="margin-top:20px">
+    <div class="tip-header"><span style="font-size:20px">🧑‍🏫</span><span class="tip-title">Need a formula explained?</span></div>
+    <p>Open <a href="https://claude.ai" target="_blank" style="color:#60a5fa">claude.ai</a> and ask: <em>"Explain the [formula name] formula with a simple example"</em></p>
+  </div>`;
+  el.innerHTML = html;
+}
+
+// Initialize
+renderStudy();
+</script>
+</body>
+</html>
